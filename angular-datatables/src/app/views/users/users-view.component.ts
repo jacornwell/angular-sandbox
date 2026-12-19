@@ -4,18 +4,25 @@ import DataTable from 'datatables.net';
 import 'datatables.net-responsive';
 import 'datatables.net-select';
 
-import { mockUsers } from '../../mock-data/users.mock';
+import { mockUsers, User } from '../../mock-data/users.mock';
+import { TableRowActionComponent, TableRowActionDetail } from '../../components/table-row-action/table-row-action.component';
 
 
 @Component({
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, TableRowActionComponent], // Use this if you want to use CurrencyPipe and the component in the template. Otherwise, you can use the custom element directly in the DataTable render function.
+  providers: [CurrencyPipe], // Provide the CurrencyPipe here to make it available for injection in this component.
   selector: 'app-users-view',
   styleUrl: './users-view.component.css',
   templateUrl: './users-view.component.html',
+  host: {
+    '(table-row-action)': 'onTableRowAction($event)'
+  }
 })
 export class UsersViewComponent implements AfterViewInit, OnDestroy {
   @ViewChild('myTable', { static: false }) tableElement!: ElementRef;
   private dtInstance: any;
+
+  //private currencyPipe = inject(CurrencyPipe);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   users = mockUsers;
@@ -26,6 +33,7 @@ export class UsersViewComponent implements AfterViewInit, OnDestroy {
       select: true,
       paging: true,
       ordering: true,
+      order: [[1, 'asc']],
       searching: true,
       pageLength: 10,
       columnDefs: [
@@ -57,6 +65,31 @@ export class UsersViewComponent implements AfterViewInit, OnDestroy {
     this.changeDetectorRef.detectChanges();
     this.dtInstance.row(rowNode).remove().draw(false);
   };
+
+  onTableRowAction(event: Event): void {
+    const customEvent = event as CustomEvent<TableRowActionDetail>;
+    const action = customEvent.detail;
+
+    console.log('Custom event received:', action);
+
+    switch (action.action) {
+      case 'view':
+        this.viewUser(action.id);
+        break;
+
+      case 'edit':
+        this.editUser(action.id);
+        break;
+    }
+  }
+
+  private viewUser(id: string): void {
+    console.log('View user:', id);
+  }
+
+  private editUser(id: string): void {
+    console.log('Edit user:', id);
+  }
 
   ngOnDestroy(): void {
     if (this.dtInstance) {

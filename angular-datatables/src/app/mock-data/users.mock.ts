@@ -1,4 +1,14 @@
-export const mockUsers = [
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  position: string;
+  office: string;
+  salary: number;
+  active: boolean;
+};
+
+export const mockUsers: User[] = [
   { id: "UID001", firstName: "Tiger", lastName: "Nixon", position: "System Architect", office: "Edinburgh", salary: 320800, active: true },
   { id: "UID002", firstName: "Garrett", lastName: "Winters", position: "Accountant", office: "Tokyo", salary: 170750, active: true },
   { id: "UID003", firstName: "Ashton", lastName: "Cox", position: "Junior Technical Author", office: "San Francisco", salary: 86000, active: true },
