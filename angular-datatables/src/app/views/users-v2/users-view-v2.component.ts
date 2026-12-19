@@ -35,6 +35,9 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
       order: [[1, 'asc']],
       searching: true,
       pageLength: 10,
+      drawCallback: () => {
+        window.setTimeout(() => this.ensureActionCells(), 0);
+      },
       columnDefs: [
         { orderable: false, targets: 'no-sort' }
       ],
@@ -46,22 +49,8 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
           searchable: false,
           render: (_data: unknown, type: string, row: User) => {
             if (type === 'display' || type === 'filter') {
-              const rowId = row.id;
-              const rowName = `${row.firstName} ${row.lastName}`;
-  
-              return `<app-wc-table-row-action
-                row-id="${rowId}"
-                row-name="${rowName}"
-                row-action="view"
-                label="View (${rowId})">
-              </app-wc-table-row-action>`;
-  
-              /* const element = document.createElement('app-wc-table-row-action');
-              element.setAttribute('row-id', row.id);
-              element.setAttribute('row-name', `${row.firstName} ${row.lastName}`);
-              element.setAttribute('row-action', 'view');
-              element.setAttribute('label', `View (${row.id})`);
-              return element; */ 
+              //return this.getTableRowActionElement(row);
+              return this.getTableRowActionHtmlString(row);
             }
 
             return '';
@@ -125,6 +114,52 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
     });
 
     this.dtInstance.on('click', 'button[data-delete-user]', this.deleteUserClickHandler);
+  }
+
+  private getTableRowActionElement(user: User): HTMLElement {
+    const element = document.createElement('app-wc-table-row-action');
+    element.setAttribute('row-id', user.id);
+    element.setAttribute('row-name', `${user.firstName} ${user.lastName}`);
+    element.setAttribute('row-action', 'view');
+    element.setAttribute('label', `View (${user.id})`);
+    return element;
+  }
+
+  private getTableRowActionHtmlString(user: User): string {
+    return `<app-wc-table-row-action
+      row-id="${user.id}"
+      row-name="${user.firstName} ${user.lastName}"
+      row-action="view"
+      label="View (${user.id})">
+    </app-wc-table-row-action>`;
+  }
+
+  private ensureActionCells(): void {
+    if (!this.dtInstance) {
+      return;
+    }
+
+    const table = this.tableElement.nativeElement as HTMLTableElement;
+    const visibleRows = table.querySelectorAll<HTMLTableRowElement>('tbody tr');
+    visibleRows.forEach((rowNode) => {
+      const rowId = [...rowNode.cells]
+        .map(cell => cell.textContent?.trim())
+        .find(text => text?.startsWith('UID'));
+      const row: User | undefined = this.users.find(user => user.id === rowId);
+      if (!row) {
+        return;
+      }
+
+      const responsiveControl = rowNode.querySelector<HTMLTableCellElement>('td.dtr-control');
+      const actionCell = responsiveControl ?? rowNode.querySelector<HTMLTableCellElement>('td:first-child');
+      if (!actionCell || actionCell.querySelector('app-wc-table-row-action')) {
+        return;
+      }
+
+      //const element = this.getTableRowActionElement(row);
+      const element = this.getTableRowActionHtmlString(row);
+      actionCell.replaceChildren(element);
+    });
   }
 
   private readonly deleteUserClickHandler = (event: Event): void => {
