@@ -1,0 +1,32 @@
+<main class="page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">DataTable Examples</p>
+      <h1>Basic DataTable Example</h1>
+    </div>
+  </div>
+
+  <table #myTable class="display">
+    <caption>Basic DataTable Example</caption>
+    <thead>
+      <tr>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Position</th>
+        <th>Office</th>
+        <th>Salary</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users; track user.id) {
+      <tr>
+        <td>{{ user.firstName }}</td>
+        <td>{{ user.lastName }}</td>
+        <td>{{ user.position }}</td>
+        <td>{{ user.office }}</td>
+        <td>{{ user.salary | currency:'USD':true }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</main>

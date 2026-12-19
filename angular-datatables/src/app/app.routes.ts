@@ -8,11 +8,11 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    loadComponent: () => import('./views/home/home').then((module) => module.Home),
+    loadComponent: () => import('./views/home/home-view.component').then((module) => module.HomeViewComponent),
   },
   {
-    path: 'basic-example',
-    loadComponent: () => import('./views/basic-example/basic-example').then((module) => module.BasicExample),
+    path: 'users',
+    loadComponent: () => import('./views/users/users-view.component').then((module) => module.UsersViewComponent),
   },
   {
     path: '**',

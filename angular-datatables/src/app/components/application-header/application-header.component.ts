@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 @Component({
   imports: [RouterLink, RouterLinkActive],
   selector: 'app-application-header',
-  styleUrl: './application-header.css',
-  templateUrl: './application-header.html',
+  styleUrl: './application-header.component.css',
+  templateUrl: './application-header.component.html',
 })
-export class ApplicationHeader {}
+export class ApplicationHeaderComponent {}
