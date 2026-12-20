@@ -105,6 +105,24 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
           }
         },
         {
+          data: 'active',
+          orderable: false,
+          searchable: false,
+          render: (_data: unknown, type: string, row: User) => {
+            if (type === 'display' || type === 'filter') {
+              const checked = row.active ? ' checked' : '';
+              return `<input
+                type="checkbox"
+                class="w-6 h-6 rounded"
+                data-active-toggle
+                data-user-id="${row.id}"
+                aria-label="Toggle active for ${row.firstName} ${row.lastName}"${checked}>`;
+            }
+
+            return row.active;
+          }
+        },
+        {
           data: null,
           orderable: false,
           searchable: false,
@@ -133,6 +151,8 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
     });
 
     this.dtInstance.on('click', 'button[data-delete-user]', this.deleteUserClickHandler);
+    this.dtInstance.on('click', 'input[data-active-toggle]', this.activeToggleClickHandler, true);
+    this.dtInstance.on('change', 'input[data-active-toggle]', this.activeToggleChangeHandler);
   }
 
   private getActionRowContext(row: unknown): { id: string; name: string } | null {
@@ -258,6 +278,61 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
     this.dtInstance.row(rowNode).remove().draw(false);
   };
 
+  private readonly activeToggleChangeHandler = (event: Event): void => {
+    const target = event.target as HTMLInputElement;
+    const checkbox = target.closest('input[data-active-toggle]') as HTMLInputElement | null;
+    if (!checkbox) {
+      return;
+    }
+
+    const rowNode = checkbox.closest('tr');
+    if (!rowNode) {
+      return;
+    }
+
+    const parentRowNode = this.getResponsiveParentRow(rowNode);
+    if (!parentRowNode) {
+      return;
+    }
+
+    const dataTableRow = this.dtInstance.row(parentRowNode);
+    if (dataTableRow.node() !== parentRowNode) {
+      return;
+    }
+
+    const row = dataTableRow.data() as User | undefined;
+    if (!row) {
+      return;
+    }
+
+    row.active = checkbox.checked;
+    dataTableRow.invalidate();
+    this.dtInstance.draw(false);
+  };
+
+  private getResponsiveParentRow(rowNode: HTMLTableRowElement): HTMLTableRowElement | null {
+    if (!rowNode.classList.contains('child') && !rowNode.closest('tr.child')) {
+      return rowNode;
+    }
+
+    let sibling = rowNode.previousElementSibling;
+    while (sibling instanceof HTMLTableRowElement && sibling.classList.contains('child')) {
+      sibling = sibling.previousElementSibling;
+    }
+
+    return sibling instanceof HTMLTableRowElement &&
+      !sibling.classList.contains('child')
+      ? sibling
+      : null;
+  }
+
+  private readonly activeToggleClickHandler = (event: Event): void => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.matches('input[data-active-toggle]')) {
+      event.stopPropagation();
+    }
+  };
+
   onTableRowAction(event: Event): void {
     const customEvent = event as CustomEvent<TableRowActionDetail>;
     const action = customEvent.detail;
@@ -286,6 +361,8 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.dtInstance) {
       this.dtInstance.off('click', 'button[data-delete-user]', this.deleteUserClickHandler);
+      this.dtInstance.off('click', 'input[data-active-toggle]', this.activeToggleClickHandler, true);
+      this.dtInstance.off('change', 'input[data-active-toggle]', this.activeToggleChangeHandler);
       this.dtInstance.destroy();
       this.dtInstance = null;
     }
