@@ -18,7 +18,7 @@ export interface TableRowActionDetail {
     <button
       type="button"
       class="primary-button"
-      (click)="onClick()">
+      (click)="onClick($event)">
       {{ label() }}
     </button>
   `
@@ -32,7 +32,11 @@ export class TableRowActionComponent {
 
   private elementRef = inject(ElementRef<HTMLElement>);
 
-  onClick(): void {
+  onClick(event: Event): void {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    event.stopPropagation();
+
     const detail: TableRowActionDetail = {
       id: this.rowId(),
       name: this.rowName(),

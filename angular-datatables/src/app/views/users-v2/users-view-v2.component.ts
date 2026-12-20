@@ -26,6 +26,22 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
 
   users = mockUsers;
 
+  private readonly useHtmlStringForActionCell = false;
+
+  actionRowId: string | ((row: unknown) => unknown) = 'id';
+  actionRowName: (row: unknown) => string = (row) => {
+    const record = row as Record<string, unknown>;
+    const firstName = record['firstName'];
+    const lastName = record['lastName'];
+    const name = record['name'];
+
+    return [firstName, lastName]
+      .filter(value => value !== undefined && value !== null && String(value).length > 0)
+      .map(String)
+      .join(' ')
+      || (name === undefined || name === null ? '' : String(name));
+  };
+
   ngAfterViewInit(): void {
     this.dtInstance = new DataTable(this.tableElement.nativeElement, {
       responsive: true,
@@ -49,8 +65,11 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
           searchable: false,
           render: (_data: unknown, type: string, row: User) => {
             if (type === 'display' || type === 'filter') {
-              //return this.getTableRowActionElement(row);
-              return this.getTableRowActionHtmlString(row);
+              if(this.useHtmlStringForActionCell) {
+                return this.getTableRowActionHtmlString(row);
+              }
+
+              return this.getTableRowActionElement(row);
             }
 
             return '';
@@ -116,22 +135,63 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
     this.dtInstance.on('click', 'button[data-delete-user]', this.deleteUserClickHandler);
   }
 
-  private getTableRowActionElement(user: User): HTMLElement {
+  private getActionRowContext(row: unknown): { id: string; name: string } | null {
+    const id = typeof this.actionRowId === 'function'
+      ? this.actionRowId(row)
+      : this.getRowValue(row, this.actionRowId);
+
+    if (id === undefined || id === null || String(id).length === 0) {
+      return null;
+    }
+
+    return {
+      id: String(id),
+      name: this.actionRowName(row)
+    };
+  }
+
+  private getRowValue(row: unknown, path: string): unknown {
+    return path.split('.').reduce<unknown>((value, key) => {
+      if (typeof value !== 'object' || value === null) {
+        return undefined;
+      }
+
+      return (value as Record<string, unknown>)[key];
+    }, row);
+  }
+
+  private getTableRowActionElement(row: unknown): HTMLElement | null {
+    const context = this.getActionRowContext(row);
+    if (!context) {
+      return null;
+    }
+
     const element = document.createElement('app-wc-table-row-action');
-    element.setAttribute('row-id', user.id);
-    element.setAttribute('row-name', `${user.firstName} ${user.lastName}`);
+    element.setAttribute('row-id', context.id);
+    element.setAttribute('row-name', context.name);
     element.setAttribute('row-action', 'view');
-    element.setAttribute('label', `View (${user.id})`);
+    element.setAttribute('label', `View`);
     return element;
   }
 
-  private getTableRowActionHtmlString(user: User): string {
+  private getTableRowActionHtmlString(row: unknown): string | null {
+    const context = this.getActionRowContext(row);
+    if (!context) {
+      return null;
+    }
+
     return `<app-wc-table-row-action
-      row-id="${user.id}"
-      row-name="${user.firstName} ${user.lastName}"
+      row-id="${context.id}"
+      row-name="${context.name}"
       row-action="view"
-      label="View (${user.id})">
+      label="View (${context.id})">
     </app-wc-table-row-action>`;
+  }
+
+  private htmlStringToDocumentFragment(html: string): DocumentFragment {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    return template.content;
   }
 
   private ensureActionCells(): void {
@@ -140,13 +200,19 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
     }
 
     const table = this.tableElement.nativeElement as HTMLTableElement;
-    const visibleRows = table.querySelectorAll<HTMLTableRowElement>('tbody tr');
+    const visibleRows = table.querySelectorAll<HTMLTableRowElement>('tbody tr:not(.child)');
     visibleRows.forEach((rowNode) => {
-      const rowId = [...rowNode.cells]
-        .map(cell => cell.textContent?.trim())
-        .find(text => text?.startsWith('UID'));
-      const row: User | undefined = this.users.find(user => user.id === rowId);
-      if (!row) {
+      if (rowNode.classList.contains('child') || rowNode.closest('tr.child')) {
+        return;
+      }
+
+      const dataTableRow = this.dtInstance.row(rowNode);
+      if (dataTableRow.node() !== rowNode) {
+        return;
+      }
+
+      const row = dataTableRow.data() as unknown;
+      if (row === undefined || row === null) {
         return;
       }
 
@@ -156,9 +222,17 @@ export class UsersViewV2Component implements AfterViewInit, OnDestroy {
         return;
       }
 
-      //const element = this.getTableRowActionElement(row);
-      const element = this.getTableRowActionHtmlString(row);
-      actionCell.replaceChildren(element);
+      if (this.useHtmlStringForActionCell) {
+        const html = this.getTableRowActionHtmlString(row);
+        if (html !== null) {
+          actionCell.replaceChildren(this.htmlStringToDocumentFragment(html));
+        }
+      } else {
+        const elem = this.getTableRowActionElement(row);
+        if (elem !== null) {
+          actionCell.replaceChildren(elem);
+        }
+      }
     });
   }
 
