@@ -1,0 +1,68 @@
+<main class="page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">DataTable Examples</p>
+      <h1>Users DataTable Example</h1>
+    </div>
+  </div>
+
+  <table #myTable class="display">
+    <caption>Users DataTable Example</caption>
+    <thead>
+      <tr>
+        <th class="no-sort">
+          <span class="sr-only">Primary Actions</span>
+        </th>
+        <th>User ID</th>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Position</th>
+        <th>Office</th>
+        <th>Salary</th>
+        <th>Active</th>
+        <th class="no-sort">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users; track user.id) {
+      <tr>
+        <td>
+          <app-table-row-action 
+            [rowId]="user.id" 
+            [rowName]="user.firstName + ' ' + user.lastName"
+            rowAction="view"
+            [label]="`View (${user.id})`">
+          </app-table-row-action>
+        </td>
+        <td>{{ user.id }}</td>
+        <td>{{ user.firstName }}</td>
+        <td>{{ user.lastName }}</td>
+        <td>{{ user.position }}</td>
+        <td>{{ user.office }}</td>
+        <td>{{ user.salary | currency }}</td>
+        <td>
+          @if (user.active) {
+            <span class="inline-block mr-2 size-2.5 rounded-full bg-emerald-500"></span>
+            <span>Active</span>
+          } @else {
+            <span class="inline-block mr-2 size-2.5 rounded-full bg-rose-500"></span>
+            <span>Inactive</span>
+          }
+        </td>
+        <td>
+          <button type="button" class="primary-button" [attr.data-user-id]="user.id" data-delete-user>
+            <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+            <span class="sr-only">Delete User</span>
+          </button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</main>

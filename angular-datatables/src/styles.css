@@ -1,0 +1,65 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import 'tailwindcss';
+
+:root {
+  --app-primary-color: #0759a5;
+  --app-on-primary-color: contrast-color(var(--app-primary-color));
+  --app-primary-color-hover: color-mix(in oklab, var(--app-primary-color), black 10%);
+}
+
+
+.page {
+  width: min(100% - 2rem, 72rem);
+  margin: 2.5rem auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page .page-heading p:not(.eyebrow) {
+  color: #586579;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--app-primary-color);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page .page-heading h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0.4rem 0 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 2rem rgb(16 36 61 / 8%);
+  padding: 1.5rem;
+}
+
+.primary-button {
+  display: inline-block;
+  padding: 0.5rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--app-primary-color);
+  color: var(--app-on-primary-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary-button:hover {
+  background: var(--app-primary-color-hover);
+  cursor: pointer;
+}

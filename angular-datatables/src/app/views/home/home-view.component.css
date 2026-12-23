@@ -1,0 +1,15 @@
+.hero {
+  padding: clamp(2rem, 6vw, 4.5rem);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 2rem rgb(16 36 61 / 8%);
+}
+
+.hero h1 {
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.hero > p:not(.eyebrow) {
+  line-height: 1.6;
+}
